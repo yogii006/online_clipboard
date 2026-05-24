@@ -80,7 +80,7 @@
     <section id="panel-fetch" class="panel" role="tabpanel" hidden>
       <label class="field-label" for="fetch-code">Enter clip code</label>
       <div class="fetch-row">
-        <input id="fetch-code" class="code-input" maxlength="8" placeholder="AB12CD34" autocomplete="off" spellcheck="false" />
+        <input id="fetch-code" class="code-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="1234" autocomplete="off" spellcheck="false" />
         <button type="button" id="btn-fetch" class="btn primary">Fetch</button>
       </div>
       <div id="fetch-timer-wrap" class="timer-block hidden">

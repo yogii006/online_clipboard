@@ -288,7 +288,7 @@ $("#btn-copy-url").addEventListener("click", async () => {
 });
 
 fetchCode.addEventListener("input", () => {
-  fetchCode.value = fetchCode.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  fetchCode.value = fetchCode.value.replace(/\D/g, "").slice(0, 4);
 });
 
 function showFetchTimer(meta) {
@@ -319,8 +319,8 @@ function onFetchConsumed(meta) {
 
 async function fetchClip() {
   const code = fetchCode.value.trim();
-  if (code.length !== 8) {
-    fetchStatus.textContent = "Enter the 8-character code";
+  if (code.length !== 4) {
+    fetchStatus.textContent = "Enter the 4-digit code";
     fetchStatus.classList.add("error");
     fetchTimerWrap.classList.add("hidden");
     return;
@@ -420,6 +420,6 @@ const params = new URLSearchParams(window.location.search);
 const deepCode = params.get("code");
 if (deepCode) {
   document.querySelector('.tab[data-tab="fetch"]').click();
-  fetchCode.value = deepCode.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-  if (fetchCode.value.length === 8) fetchClip();
+  fetchCode.value = deepCode.replace(/\D/g, "").slice(0, 4);
+  if (fetchCode.value.length === 4) fetchClip();
 }

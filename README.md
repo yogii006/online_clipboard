@@ -1,6 +1,6 @@
 # Online Clipboard
 
-Paste text, images, or any file and get an **8-character code**. Open the same clip from another device using that code or the share link.
+Paste text, images, or any file and get a **4-digit code** (e.g. `4821`). Open the same clip from another device using that code or the share link.
 
 **Multi-use** (default): clip stays available for **5 minutes**; anyone with the code can fetch it many times.
 
@@ -44,14 +44,14 @@ curl -X POST http://localhost:8080/api/clips -F 'text=Secret once' -F 'mode=sing
 curl -X POST http://localhost:8080/api/clips -F 'file=@photo.png'
 
 # Fetch (replace CODE)
-curl http://localhost:8080/api/clips/CODE1234
+curl http://localhost:8080/api/clips/4821
 ```
 
 Response from create:
 
 ```json
 {
-  "code": "A1B2C3D4",
+  "code": "4821",
   "ttl_seconds": 300,
   "retrieve_url": "/api/clips/A1B2C3D4",
   "mime_type": "image/png",
@@ -61,8 +61,8 @@ Response from create:
 
 ## Share links
 
-- Web UI: `http://your-host:8080/?code=A1B2C3D4` (opens Fetch tab)
-- Direct API: `http://your-host:8080/api/clips/A1B2C3D4`
+- Web UI: `http://your-host:8080/?code=4821` (opens Fetch tab)
+- Direct API: `http://your-host:8080/api/clips/4821`
 
 ## Limits
 
