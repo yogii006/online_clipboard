@@ -1,0 +1,10 @@
+# Render Blueprint
+# In the Render dashboard, set "Root Directory" to: features/online_clipboard
+
+services:
+  - type: web
+    name: online-clipboard
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health

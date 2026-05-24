@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Clipboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">Ephemeral · single or multi use</p>
+      <h1>Online Clipboard</h1>
+      <p class="subtitle">Paste or drop anything here. Share the code with another device anywhere on the internet.</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="share" role="tab" aria-selected="true">Share</button>
+      <button type="button" class="tab" data-tab="fetch" role="tab" aria-selected="false">Fetch</button>
+    </nav>
+
+    <section id="panel-share" class="panel active" role="tabpanel">
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <div class="dropzone-inner">
+          <div class="icon-upload" aria-hidden="true">↑</div>
+          <p class="drop-title">Drop a file, paste an image, or type below</p>
+          <p class="drop-hint">Supports text, images, PDFs, archives — any file type up to 50 MB</p>
+          <label class="file-btn">
+            Choose file
+            <input type="file" id="file-input" hidden />
+          </label>
+        </div>
+      </div>
+
+      <label class="field-label">Access mode</label>
+      <div class="mode-picker" role="radiogroup" aria-label="Clip access mode">
+        <label class="mode-option">
+          <input type="radio" name="clip-mode" value="multi" checked />
+          <span class="mode-card">
+            <strong>Multi-use</strong>
+            <small>Available for 5 minutes · many fetches</small>
+          </span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="clip-mode" value="single" />
+          <span class="mode-card">
+            <strong>Single-use</strong>
+            <small>Deleted immediately after first fetch</small>
+          </span>
+        </label>
+      </div>
+
+      <label class="field-label" for="text-input">Or paste text</label>
+      <textarea id="text-input" rows="6" placeholder="Paste notes, links, code snippets…"></textarea>
+
+      <button type="button" id="btn-upload" class="btn primary">Create clip</button>
+
+      <div id="result" class="result hidden">
+        <div class="timer-block">
+          <p class="result-label" id="share-timer-label">Time remaining</p>
+          <div id="share-countdown" class="countdown" aria-live="polite">5:00</div>
+          <p id="share-mode-badge" class="mode-badge"></p>
+        </div>
+        <div class="code-row">
+          <code id="clip-code" class="code"></code>
+          <button type="button" id="btn-copy-code" class="btn ghost">Copy code</button>
+        </div>
+        <div class="url-row">
+          <input id="clip-url" class="url-input" readonly />
+          <button type="button" id="btn-copy-url" class="btn ghost">Copy link</button>
+        </div>
+        <p id="result-meta" class="result-meta"></p>
+      </div>
+    </section>
+
+    <section id="panel-fetch" class="panel" role="tabpanel" hidden>
+      <label class="field-label" for="fetch-code">Enter clip code</label>
+      <div class="fetch-row">
+        <input id="fetch-code" class="code-input" maxlength="8" placeholder="AB12CD34" autocomplete="off" spellcheck="false" />
+        <button type="button" id="btn-fetch" class="btn primary">Fetch</button>
+      </div>
+      <div id="fetch-timer-wrap" class="timer-block hidden">
+        <p class="result-label" id="fetch-timer-label">Time remaining</p>
+        <div id="fetch-countdown" class="countdown" aria-live="polite">—</div>
+        <p id="fetch-mode-badge" class="mode-badge"></p>
+      </div>
+      <p id="fetch-status" class="status"></p>
+      <div id="fetch-preview" class="fetch-preview hidden"></div>
+    </section>
+
+    <p id="toast" class="toast hidden" role="status"></p>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+services:
+  online-clipboard:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - clip-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  clip-data:
