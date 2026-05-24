@@ -24,9 +24,16 @@ const fetchTimerWrap = $("#fetch-timer-wrap");
 const fetchCountdown = $("#fetch-countdown");
 const fetchTimerLabel = $("#fetch-timer-label");
 const fetchModeBadge = $("#fetch-mode-badge");
+const shareQr = $("#share-qr");
+const btnScanQr = $("#btn-scan-qr");
+const qrScannerWrap = $("#qr-scanner-wrap");
+const btnStopScan = $("#btn-stop-scan");
 const toast = $("#toast");
 
 let pendingFile = null;
+let shareQrInstance = null;
+let html5QrScanner = null;
+let scannerRunning = false;
 let sharePollTimer = null;
 let shareCountdownTimer = null;
 let fetchCountdownTimer = null;
@@ -121,6 +128,107 @@ function applyModeBadge(el, singleUse) {
   el.classList.toggle("single", singleUse);
 }
 
+function buildSharePageUrl(code) {
+  const url = new URL(window.location.pathname || "/", window.location.origin);
+  url.searchParams.set("code", code);
+  return url.href;
+}
+
+function renderShareQr(url) {
+  shareQr.innerHTML = "";
+  shareQrInstance = null;
+  if (typeof QRCode === "undefined") return;
+  shareQrInstance = new QRCode(shareQr, {
+    text: url,
+    width: 200,
+    height: 200,
+    colorDark: "#0c0f14",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M,
+  });
+}
+
+function parseCodeFromScan(raw) {
+  const text = raw.trim();
+  try {
+    const parsed = new URL(text);
+    const fromQuery = parsed.searchParams.get("code");
+    if (fromQuery) {
+      const digits = fromQuery.replace(/\D/g, "").slice(0, 4);
+      if (digits.length === 4) return digits;
+    }
+    const pathMatch = parsed.pathname.match(/\/(\d{4})\/?$/);
+    if (pathMatch) return pathMatch[1];
+  } catch {
+    /* not a URL */
+  }
+  if (/^\d{4}$/.test(text)) return text;
+  const fourDigits = text.match(/\b(\d{4})\b/);
+  if (fourDigits) return fourDigits[1];
+  return null;
+}
+
+async function stopQrScanner() {
+  if (!html5QrScanner || !scannerRunning) {
+    qrScannerWrap.classList.add("hidden");
+    return;
+  }
+  try {
+    await html5QrScanner.stop();
+    await html5QrScanner.clear();
+  } catch {
+    /* already stopped */
+  }
+  scannerRunning = false;
+  qrScannerWrap.classList.add("hidden");
+}
+
+async function startQrScanner() {
+  if (typeof Html5Qrcode === "undefined") {
+    showToast("QR scanner not loaded");
+    return;
+  }
+
+  await stopQrScanner();
+  qrScannerWrap.classList.remove("hidden");
+  fetchStatus.textContent = "Point camera at the QR code…";
+  fetchStatus.classList.remove("error");
+
+  if (!html5QrScanner) {
+    html5QrScanner = new Html5Qrcode("qr-reader");
+  }
+
+  let handled = false;
+  const onSuccess = async (decodedText) => {
+    if (handled) return;
+    const code = parseCodeFromScan(decodedText);
+    if (!code) {
+      showToast("QR code not recognized");
+      return;
+    }
+    handled = true;
+    await stopQrScanner();
+    fetchCode.value = code;
+    showToast(`Code ${code} scanned`);
+    fetchClip();
+  };
+
+  try {
+    await html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 },
+      onSuccess,
+      () => {}
+    );
+    scannerRunning = true;
+  } catch (err) {
+    qrScannerWrap.classList.add("hidden");
+    fetchStatus.textContent = "Camera access denied or unavailable";
+    fetchStatus.classList.add("error");
+    showToast(err?.message || "Could not start camera");
+  }
+}
+
 function onShareExpired(consumed = false) {
   stopShareTimers();
   shareCountdown.textContent = consumed ? "Fetched" : "Expired";
@@ -172,6 +280,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
       p.classList.toggle("active", match);
       p.hidden = !match;
     });
+    if (id !== "fetch") stopQrScanner();
   });
 });
 
@@ -250,9 +359,10 @@ async function createClip() {
       throw new Error(data.detail || res.statusText || "Upload failed");
     }
 
-    const fullUrl = new URL(data.retrieve_url, window.location.origin).href;
+    const fullUrl = buildSharePageUrl(data.code);
     clipCode.textContent = data.code;
     clipUrl.value = fullUrl;
+    renderShareQr(fullUrl);
     resultMeta.textContent = `${data.mime_type} · ${formatBytes(data.size)}`;
 
     shareTimerLabel.textContent = data.single_use
@@ -318,6 +428,7 @@ function onFetchConsumed(meta) {
 }
 
 async function fetchClip() {
+  await stopQrScanner();
   const code = fetchCode.value.trim();
   if (code.length !== 4) {
     fetchStatus.textContent = "Enter the 4-digit code";
@@ -412,6 +523,8 @@ async function fetchClip() {
 }
 
 btnFetch.addEventListener("click", fetchClip);
+btnScanQr.addEventListener("click", startQrScanner);
+btnStopScan.addEventListener("click", stopQrScanner);
 fetchCode.addEventListener("keydown", (e) => {
   if (e.key === "Enter") fetchClip();
 });

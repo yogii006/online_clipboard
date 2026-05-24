@@ -15,7 +15,7 @@
     <header class="hero">
       <p class="eyebrow">Ephemeral · single or multi use</p>
       <h1>Online Clipboard</h1>
-      <p class="subtitle">Paste or drop anything here. Share the code with another device anywhere on the internet.</p>
+      <p class="subtitle">Paste or drop anything here. Share the 4-digit code or QR with another device.</p>
     </header>
 
     <nav class="tabs" role="tablist">
@@ -73,6 +73,10 @@
           <input id="clip-url" class="url-input" readonly />
           <button type="button" id="btn-copy-url" class="btn ghost">Copy link</button>
         </div>
+        <div class="qr-block">
+          <p class="result-label">Scan to fetch on another device</p>
+          <div id="share-qr" class="qr-canvas" aria-label="QR code for this clip"></div>
+        </div>
         <p id="result-meta" class="result-meta"></p>
       </div>
     </section>
@@ -82,6 +86,11 @@
       <div class="fetch-row">
         <input id="fetch-code" class="code-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="1234" autocomplete="off" spellcheck="false" />
         <button type="button" id="btn-fetch" class="btn primary">Fetch</button>
+      </div>
+      <button type="button" id="btn-scan-qr" class="btn ghost btn-scan">Scan QR code</button>
+      <div id="qr-scanner-wrap" class="qr-scanner-wrap hidden">
+        <div id="qr-reader" class="qr-reader"></div>
+        <button type="button" id="btn-stop-scan" class="btn ghost btn-stop-scan">Stop scanner</button>
       </div>
       <div id="fetch-timer-wrap" class="timer-block hidden">
         <p class="result-label" id="fetch-timer-label">Time remaining</p>
@@ -94,6 +103,8 @@
 
     <p id="toast" class="toast hidden" role="status"></p>
   </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

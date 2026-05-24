@@ -59,9 +59,10 @@ Response from create:
 }
 ```
 
-## Share links
+## Share links & QR
 
 - Web UI: `http://your-host:8080/?code=4821` (opens Fetch tab)
+- After creating a clip, a **QR code** is shown — scan it from the Fetch tab (**Scan QR code**) or any phone camera
 - Direct API: `http://your-host:8080/api/clips/4821`
 
 ## Limits
